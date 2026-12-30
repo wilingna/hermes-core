@@ -5,6 +5,8 @@ A context-routing layer that sits between two AI agents.
 Usage:
     python hermes.py "<previous agent output>" "<next step goal>"
 """
+from __future__ import annotations
+
 import os
 import sys
 from openai import OpenAI
@@ -34,7 +36,7 @@ Next step goal:
 \"\"\"{goal}\"\"\"
 """
 
-def hermes(prev_output: str, next_goal: str, model: str = None) -> str:
+def hermes(prev_output: str, next_goal: str, model: str | None = None) -> str:
     """Run a Hermes handoff between two agents."""
     api_key = os.getenv("OPENAI_API_KEY") or os.getenv("OPENROUTER_API_KEY")
     if not api_key:
@@ -45,7 +47,9 @@ def hermes(prev_output: str, next_goal: str, model: str = None) -> str:
         if os.getenv("OPENROUTER_API_KEY") and not os.getenv("OPENAI_API_KEY")
         else "https://api.openai.com/v1"
     )
-    model = model or os.getenv("HERMES_MODEL", "gpt-4o-mini")
+    model = model or os.getenv("HERMES_MODEL") or (
+        "openai/gpt-6-luna" if "openrouter.ai" in base_url else "gpt-6-luna"
+    )
 
     client = OpenAI(api_key=api_key, base_url=base_url)
     resp = client.chat.completions.create(
@@ -54,9 +58,8 @@ def hermes(prev_output: str, next_goal: str, model: str = None) -> str:
             {"role": "system", "content": "You are Hermes, a structured handoff agent."},
             {"role": "user", "content": HERMES_PROMPT.format(prev=prev_output, goal=next_goal)},
         ],
-        temperature=0.3,
     )
-    return resp.choices[0].message.content.strip()
+    return (resp.choices[0].message.content or "").strip()
 
 
 if __name__ == "__main__":
