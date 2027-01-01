@@ -37,7 +37,3 @@ python hermes.py "上一步的输出" "下一步的目标"
 ## License
 
 MIT
-
----
-
-作者：[会灵那](https://github.com/wilingna)

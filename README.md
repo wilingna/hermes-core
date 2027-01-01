@@ -37,7 +37,3 @@ Not related to [NousResearch/hermes-agent](https://github.com/NousResearch/herme
 ## License
 
 MIT
-
----
-
-Built by [Wiling](https://github.com/wilingna)
